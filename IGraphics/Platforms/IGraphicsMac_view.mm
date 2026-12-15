@@ -551,12 +551,18 @@ static CVReturn displayLinkCallback(CVDisplayLinkRef displayLink, const CVTimeSt
 // Runs on the main thread, driven by the run loop rather than the main queue.
 static void displaySourcePerform(void* info)
 {
-  [((IGRAPHICS_VIEW*) info) render];
+  [((IGRAPHICS_VIEW*) info) renderTick];
+}
+
+- (void) renderTick
+{
+  if (!mGraphics->ShouldSkipFrame())
+    [self render];
 }
 
 - (void) onTimer: (NSTimer*) pTimer
 {
-  [self render];
+  [self renderTick];
 }
 
 - (void) setTimer

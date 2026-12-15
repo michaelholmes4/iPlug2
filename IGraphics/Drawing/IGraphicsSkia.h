@@ -64,6 +64,7 @@ public:
 
   void BeginFrame() override;
   void EndFrame() override;
+  bool ShouldSkipFrame() override;
   void OnViewInitialized(void* pContext) override;
   void OnViewDestroyed() override;
   void DrawResize() override;
@@ -211,6 +212,8 @@ private:
   void* mMTLCommandQueue;
   void* mMTLDrawable;
   void* mMTLLayer;
+  bool mWaitedForDrawable = false;
+  double mLastSkipTime = 0.;
 #endif
 
   static StaticStorage<Font> sFontCache;

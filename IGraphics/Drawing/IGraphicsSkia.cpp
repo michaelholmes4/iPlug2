@@ -566,7 +566,9 @@ void IGraphicsSkia::BeginFrame()
     int width = WindowWidth() * GetScreenScale();
     int height = WindowHeight() * GetScreenScale();
     
+    const double waitStart = CACurrentMediaTime();
     id<CAMetalDrawable> drawable = [(CAMetalLayer*) mMTLLayer nextDrawable];
+    mWaitedForDrawable = CACurrentMediaTime() - waitStart > 0.002; // see ShouldSkipFrame()
     
     GrMtlTextureInfo fbInfo;
     fbInfo.fTexture.retain((const void*)(drawable.texture));
@@ -579,6 +581,32 @@ void IGraphicsSkia::BeginFrame()
 #endif
 
   IGraphics::BeginFrame();
+}
+
+// Ticks come at exactly the rate the display shows frames, so once one late frame has filled the
+// layer's queue it never empties by itself: from then on every -nextDrawable waits for the display,
+// and the main thread - which in a plugin is the host's UI thread - spends nearly the whole refresh
+// interval blocked. Leaving out one tick empties the queue.
+//
+// At most one every quarter of a second, so a GPU that really can't keep up costs a few frames
+// rather than halving the frame rate.
+bool IGraphicsSkia::ShouldSkipFrame()
+{
+#ifdef IGRAPHICS_METAL
+  if (!mWaitedForDrawable)
+    return false;
+
+  mWaitedForDrawable = false;
+
+  const double now = CACurrentMediaTime();
+  if (now - mLastSkipTime < 0.25)
+    return false;
+
+  mLastSkipTime = now;
+  return true;
+#else
+  return false;
+#endif
 }
 
 void IGraphicsSkia::EndFrame()

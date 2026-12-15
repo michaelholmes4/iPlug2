@@ -99,6 +99,11 @@ public:
   /** Called by some drawing API classes to finally blit the draw bitmap onto the screen or perform other cleanup after drawing */
   virtual void EndFrame() {};
 
+  /** Asked by the platform's regular render tick before it draws. True means the last frame had to
+   * wait for a buffer, so this tick should be left out to let the display catch up. Whatever is
+   * dirty stays dirty for the next tick. */
+  virtual bool ShouldSkipFrame() { return false; }
+
   /** Draw an SVG image to the graphics context
    * @param svg The SVG image to the graphics context
    * @param bounds The rectangular region to draw the image in

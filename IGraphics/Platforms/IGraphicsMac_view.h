@@ -185,6 +185,7 @@ using namespace igraphics;
 - (void) viewDidChangeBackingProperties: (NSNotification*) pNotification;
 - (void) drawRect: (NSRect) bounds;
 - (void) render;
+- (void) renderTick;
 - (void) pollBlockedMouse;
 - (BOOL) deferMenuForSynthPress: (IPopupMenu&) menu : (NSRect) bounds;
 - (void) killTimer;
